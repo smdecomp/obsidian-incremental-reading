@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Selection bundles (text + images + regions)**: Hold Ctrl/Cmd while selecting text to collect spans, Ctrl/Cmd+click an image embed to add the whole image, and use the new **Add PDF region to bundle** command (unbound by default) or Ctrl/Cmd+right-drag on a page to add a rasterized region. `Alt+X` commits every held item as one extract in capture order, anchored on the first item (on a review card, the first text span), including the current live selection when it comes from the same source; `Alt+Shift+C` empties the bundle, and `Alt+Shift+X` commits it as a standalone note. A failed commit trashes any attachments it wrote, so nothing is left orphaned. The bundle holds up to 500 items or 1 GiB of region bytes, and refuses more with a notice. Bundles are single-source: adding from a different note or PDF is refused until you commit or clear. Region bytes stay in memory until commit, so clearing leaves no orphan attachments, and remote image embeds are refused rather than re-embedded as review-time beacons. The review pane blocks grade/advance while a bundle is pending. Settings → Extracts gains "Separator between extracted text spans": a blank line (default), an inline `{...} `, or a custom pattern using `\n`, `\t`, `\r`, `\\`, with a live preview — it applies between text spans only, never around image or region embeds.
+
 ## [0.17.1] — 2026-11-27
 
 ### Fixed

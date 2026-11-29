@@ -12,7 +12,7 @@ These are locked for v1 unless a decision explicitly says otherwise.
 - The live plugin folds concurrent event streams in clock order (using per-device fold checkpoints when the stream exceeds 250 events); there is no user-facing setting that switches it to conservative scheduling.
 - Compaction writes and verifies a complete transaction archive before rewriting its live shard. A matching archive can recover only the validated prefix before an interrupted final JSONL event.
 - Source notes are never rewritten to paint extract or cloze highlights.
-- Anchored extracts become files only when explicitly promoted. Image-region extracts (`Alt+Shift+I` on PDFs, right-click crop on embedded images), rectangle & polygon image occlusion (`Alt+Shift+O` / `Alt+O`), interactive Markdown items (`{{cN:=...}}` Spell-Pad, `ir-mcq`, `ir-order`), and timestamp-anchored media clips are shipped workflows.
+- Anchored extracts become files only when explicitly promoted. Selection bundles (text spans, whole image embeds, and rasterized PDF/note regions committed together with `Alt+X`), rectangle & polygon image occlusion (`Alt+Shift+O` / `Alt+O`), interactive Markdown items (`{{cN:=...}}` Spell-Pad, `ir-mcq`, `ir-order`), and timestamp-anchored media clips are shipped workflows.
 - Anki TSV export is one-way and omits image-occlusion items it cannot import (reporting the skipped count), whereas SuperMemo XML (`.xml`), Q&A text (`.txt`), and SM-20 binary collection exports support two-way collection/schedule/concept/reference round-trips.
 - Reading-view highlights use a formatting-tolerant fallback that crosses inline formatting boundaries.
 - Historical notes below explain how these decisions evolved; when they conflict, this section is current.
@@ -123,6 +123,21 @@ viewer in a split, focuses it, and offers **Focus PDF** to bring it back
 **Decision 2026-08-26:** SuperMemo Assistant parity on top of the PDF
 model above, without a second anchoring scheme.
 
+- **Selection bundle ("shopping cart").** `PendingSelections`
+  (`src/ir/multi-select.ts`) holds four item kinds: PDF text spans,
+  note/review-card body spans, whole image embeds, and rasterized regions.
+  The set is single-source and records a commit `CartTarget` on the first
+  successful add, so a bundle always commits into the file it came from even
+  after the review cursor or active leaf moves. `src/ir/bundle.ts` builds the
+  extract body in capture order (`joinSelectionTexts`, one part per item).
+  Failsafes: at most 500 items or 1 GiB of region bytes, refused with a
+  notice; region bytes stay in memory until commit, and a failed commit
+  trashes the attachments it wrote. Remote image embeds are refused at the
+  gesture and filtered from embed anchoring, so no review-time beacon is
+  introduced. Every review entry point (Alt+X, the card's textarea, the
+  buttons, the radial hub, the touch bar) routes through one
+  `extractOrCommitBundle`, and grade/next/later/dismiss are blocked while a
+  bundle is pending.
 - **Ctrl multi-select.** A pure `PendingSelections` set
   (`src/ir/multi-select.ts`, dedupe by source + span, enforcing a
   single-source batch invariant so spans held in one note, PDF, or review

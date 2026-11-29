@@ -88,11 +88,9 @@ Delete a source note and you get one prompt: turn the orphaned extracts into not
 
 ### Multi-span, images, occlusion
 
-Hold Ctrl (Cmd on macOS) to build one extract from several spans. Each selection you release with the modifier down is held and painted. `Alt+X` then joins every held span and the live one into a single extract, one paragraph per span, anchored on the first. This works in the PDF viewer with spans across different pages, in the editor, in reading view, and on the review card. `Esc` or `Alt+Shift+C` drops the held spans.
+Hold Ctrl (Cmd on macOS) to build one bundle from several items. Each text span you release with the modifier down is held and painted; Ctrl/Cmd+click an image embed inside a topic or extract adds the whole image (Reading view, Live Preview, or a review card); on a PDF, the **Add PDF region to bundle** command (unbound by default), or Ctrl/Cmd+right-drag on a page, adds a rasterized region. `Alt+X` commits the bundle as one extract, in capture order, anchored on the first item (on a review card, the first text span), and it also picks up the current live selection. `Alt+Shift+X` commits the same bundle as a standalone note instead of an anchored extract. `Esc` or `Alt+Shift+C` empties it. The bundle is single-source: adding from a different note or PDF is refused until you commit or clear. It holds at most 500 items or 1 GiB of region bytes and refuses more with a notice, and a failed commit trashes any attachment it wrote. The separator between text spans is a setting (Settings → Extracts): a blank line by default, `{...} ` inline, or your own pattern with `\n`, `\t`, `\r`, `\\` escapes. Images and regions always keep their own line.
 
-`Alt+Shift+I` in the PDF viewer lets you drag a rectangle on a page. The crop is saved as a PNG attachment and becomes an extract that embeds it, with the page and rect recorded on the anchor. `Alt+Shift+O` does the same drag and opens the occlusion editor on the crop.
-
-For images already in notes, right-click one inside a topic or extract and choose Extract image (IR) or Image occlusion items from this image. `Alt+O` does the same for an open image file.
+`Alt+Shift+O` drags a rectangle on a PDF page and opens the occlusion editor on the crop. For images already in notes, right-click one inside a topic or extract and choose **Add image to bundle**, **Add image region to bundle (drag a rectangle)**, or **Image occlusion items from this image**. `Alt+O` does occlusion for an open image file.
 
 The occlusion editor is a workspace leaf supporting both **rectangle (`R`)** and **multi-vertex polygon (`P`)** masks. Drag to draw rectangles or click vertices to trace polygons, click a mask to select it, type an optional label. `Del` removes, `Tab` cycles, arrows nudge, `M` toggles the mode (`hide-all` vs `hide-one`), `Enter` creates one item per mask, `Esc` closes. Each item is an ordinary note whose body is an `ir-occlusion` block:
 
@@ -137,13 +135,12 @@ Commands with a default binding:
 | `Alt+T` | Mark the current note or PDF as a topic |
 | `Alt+R` | Start review |
 | `Alt+N` | Go neural |
-| `Alt+X` | Extract selection, joining any Ctrl-held spans |
+| `Alt+X` | Commit the selection bundle (text + images) as one extract |
 | `Alt+Z` | Cloze selection |
 | `Alt+Shift+X` | Extract once to a standalone note |
 | `Alt+Shift+P` | Promote the current anchored extract |
 | `Alt+Shift+Z` | New cloze item in a separate note |
-| `Alt+Shift+C` | Clear held Ctrl selections |
-| `Alt+Shift+I` | Extract an image region from the open PDF |
+| `Alt+Shift+C` | Empty the selection bundle |
 | `Alt+Shift+O` | Occlusion cards from a PDF region |
 | `Alt+O` | Occlusion cards from the open image |
 | `Alt+I` | Collection |
@@ -157,7 +154,7 @@ Commands with a default binding:
 | `Alt+B` | Import clipboard text as a topic |
 | `Alt+Shift+U` | Quick actions wheel |
 
-Additional commands ship with no default binding: `Mark current note as IR topic with priority`, `Bulk mark folders and files as IR topics`, `Extract selection with priority`, `Resume Neural Queue`, `Start Final Drill`, `Start random review (reschedules items)`, `Add soonest future elements to today's session` (`Alt+Shift+A`), `Sort current review queue now`, `Jump interval…`, `Advance element / selection…`, `Review Obsidian search results (due)` / `(all)`, `Duplicate element as sibling`, `Resume last read topic`, `Undo last grade`, `Undo last mercy`, `Split cloze into separate IR item notes`, `Wrap selection as typed cloze (Spell-Pad)`, `Insert multiple-choice quiz (ir-mcq)`, `Insert sequence-ordering quiz (ir-order)`, `Delete reading text before cursor (IR chop)`, `Delete reading text after cursor (IR chop)`, `Mark folder notes as IR topics`, `Import SuperMemo collection (SM18 / SM20)`, `Import / export SuperMemo Q&A (.txt) or XML (.xml)…`, `Export IR collection to SuperMemo XML (.xml)`, `Export IR items to SuperMemo Q&A text (.txt)`, `Export IR collection to SuperMemo 20 binary folder`, `Import EPUB or HTML document`, `Copy optimizer data report`, `Rebuild SM-20 optimization matrix`, `Audit & repair collection integrity`, and the bulk extract commands (paragraph at cursor, heading section, every blockquote, every list item, every paragraph). Assign keys under Settings, Hotkeys.
+Additional commands ship with no default binding: `Add PDF region to bundle (drag a rectangle)`, `Mark current note as IR topic with priority`, `Bulk mark folders and files as IR topics`, `Extract selection with priority`, `Resume Neural Queue`, `Start Final Drill`, `Start random review (reschedules items)`, `Add soonest future elements to today's session` (`Alt+Shift+A`), `Sort current review queue now`, `Jump interval…`, `Advance element / selection…`, `Review Obsidian search results (due)` / `(all)`, `Duplicate element as sibling`, `Resume last read topic`, `Undo last grade`, `Undo last mercy`, `Split cloze into separate IR item notes`, `Wrap selection as typed cloze (Spell-Pad)`, `Insert multiple-choice quiz (ir-mcq)`, `Insert sequence-ordering quiz (ir-order)`, `Delete reading text before cursor (IR chop)`, `Delete reading text after cursor (IR chop)`, `Mark folder notes as IR topics`, `Import SuperMemo collection (SM18 / SM20)`, `Import / export SuperMemo Q&A (.txt) or XML (.xml)…`, `Export IR collection to SuperMemo XML (.xml)`, `Export IR items to SuperMemo Q&A text (.txt)`, `Export IR collection to SuperMemo 20 binary folder`, `Import EPUB or HTML document`, `Copy optimizer data report`, `Rebuild SM-20 optimization matrix`, `Audit & repair collection integrity`, and the bulk extract commands (paragraph at cursor, heading section, every blockquote, every list item, every paragraph). Assign keys under Settings, Hotkeys.
 
 Inside the review tab: `Space` advances a reading card, reveals an item, and then confirms the highlighted (or quiz-suggested) grade. `1` to `4` grade a revealed card on the 4-point scale, or `0` to `5` on the SuperMemo 6-point scale (`1` to `9` toggle multiple-choice options before reveal, and `Enter` checks a typed Spell-Pad cloze). `[` goes back, `I` toggles the progressive Element Info drawer (headline summary, collapsible forgetting curve & model diagnostics, and Concept Group / source Reference editor), `L` is later today, `D` dismisses, `Ctrl+Enter` advances a reading card while the editor is focused, `Escape` closes an open drawer/editor or leaves.
 
