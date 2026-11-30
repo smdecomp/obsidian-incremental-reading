@@ -104,9 +104,13 @@ export function mergeContiguousPdfSegments(
 }
 
 /**
- * Vault path → extract highlights to paint. Promoted extracts (they have a
- * markdown `notePath`) are skipped: those are notes now, not source marks.
- * Page-only placeholders (`0,0,0,0`) are not paint targets.
+ * Vault path → extract highlights to paint. Promoted (standalone-note)
+ * extracts keep their anchors so the source can still show what was pulled
+ * out — the markdown decoration cache applies the same rule in
+ * `extract-decorations.ts`. Page-only placeholders (`0,0,0,0`) are not paint
+ * targets, and a `detached` anchor paints nothing: its source is gone, and
+ * pdf.js matches on text-layer indices rather than on a resolved quote, so
+ * a stale tuple would repaint on whatever file later takes the path.
  */
 export function pdfMarksBySourcePath(
   elements: Iterable<IrElement>,
@@ -114,7 +118,7 @@ export function pdfMarksBySourcePath(
   const out = new Map<string, PdfExtractMark[]>();
   for (const el of elements) {
     if (el.type !== "extract") continue;
-    if (el.notePath !== undefined) continue;
+    if (el.anchorState === "detached") continue;
     const pdf = el.anchor?.pdf;
     if (!pdf || !el.anchor) continue;
     const path = el.anchor.sourcePath;

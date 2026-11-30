@@ -99,7 +99,7 @@ function extract(p: Omit<Partial<IrElement>, "id"> & { id: string }): IrElement 
   };
 }
 
-test("pdfMarksBySourcePath groups unpromoted PDF extracts by sourcePath", () => {
+test("pdfMarksBySourcePath groups PDF extracts by sourcePath, promoted or not", () => {
   const a = extract({
     id: "el_a",
     anchor: {
@@ -145,10 +145,49 @@ test("pdfMarksBySourcePath groups unpromoted PDF extracts by sourcePath", () => 
   const map = pdfMarksBySourcePath([a, b, md, promoted, pageOnly]);
   assert.equal(map.size, 1);
   const marks = map.get("Papers/x.pdf") ?? [];
-  assert.equal(marks.length, 2);
+  assert.equal(marks.length, 3);
   assert.deepEqual(
     marks.map((m) => m.elementId).sort(),
-    ["el_a", "el_b"],
+    ["el_a", "el_b", "el_p"],
+  );
+});
+
+test("pdfMarksBySourcePath skips detached extracts, promoted or not", () => {
+  // The source is gone. Every other anchor consumer treats `detached` as
+  // "do not act"; the PDF painter must agree, or it paints a stale rect on
+  // whatever file later occupies the deleted source's path.
+  const live = extract({
+    id: "el_live",
+    anchor: {
+      sourcePath: "Papers/x.pdf",
+      quote: { exact: "hello", prefix: "", suffix: "" },
+      pdf: { page: 2, selection: [1, 0, 1, 5] },
+    },
+  });
+  const detached = extract({
+    id: "el_detached",
+    anchorState: "detached",
+    anchor: {
+      sourcePath: "Papers/x.pdf",
+      quote: { exact: "hello", prefix: "", suffix: "" },
+      pdf: { page: 2, selection: [1, 0, 1, 5] },
+    },
+  });
+  const promotedDetached = extract({
+    id: "el_promoted_detached",
+    notePath: "Extracts/hello.md",
+    anchorState: "detached",
+    anchor: {
+      sourcePath: "Papers/x.pdf",
+      quote: { exact: "hello", prefix: "", suffix: "" },
+      pdf: { page: 2, selection: [1, 0, 1, 5] },
+    },
+  });
+
+  const map = pdfMarksBySourcePath([live, detached, promotedDetached]);
+  assert.deepEqual(
+    (map.get("Papers/x.pdf") ?? []).map((m) => m.elementId),
+    ["el_live"],
   );
 });
 
